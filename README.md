@@ -1,84 +1,60 @@
-# Projeto: Análise de Padrões de Consumo de Energia em Cidades Globais
+# Energia Dashboard — Análise de Consumo de Energia
 
-## 🚀 Visão Geral do Projeto
+Projeto de análise de padrões de consumo de energia elétrica com Python, combinando scripts de coleta, limpeza, EDA e modelagem para Berlim e Nova York com um dashboard interativo em Streamlit.
 
-Este projeto tem como objetivo principal analisar padrões de consumo de energia elétrica em duas grandes cidades globais - **Berlim (Alemanha)** e **Nova York (EUA)** - utilizando dados simulados de consumo, temperatura e população para o ano de 2023. O foco é demonstrar habilidades completas em análise de dados, desde a coleta e limpeza até a modelagem e comunicação de resultados, tudo isso com uma **abordagem de baixo consumo de memória e execução via terminal Linux**.
+> Os dados utilizados são simulados/sintéticos, gerados para fins de estudo e demonstração das técnicas de análise.
 
-### Problema de Negócio
+## Problema
 
-Com a crescente demanda por energia e as preocupações com sustentabilidade, entender os fatores que influenciam o consumo energético urbano é crucial para o planejamento de políticas públicas, otimização de infraestrutura e promoção da eficiência energética.
+Entender como o consumo de energia varia entre cidades e ao longo do tempo — e como ele se relaciona com a temperatura — exige consolidar, limpar e explorar os dados de forma reproduzível, comunicando os padrões em visualizações claras.
 
-### Objetivos
+## Solução
 
-1.  **Coletar e Consolidar Dados:** Obter dados de consumo de energia, temperatura e população para as cidades selecionadas.
-2.  **Limpar e Transformar Dados:** Padronizar e preparar os dados para análise, lidando com diferentes formatos e unidades.
-3.  **Realizar Análise Exploratória (EDA):** Identificar tendências sazonais, picos de consumo e a relação entre consumo e temperatura.
-4.  **Desenvolver um Modelo Preditivo:** Criar um modelo de regressão linear simples para prever o consumo de energia com base na temperatura.
-5.  **Comunicar Insights:** Apresentar as descobertas de forma clara e concisa, com recomendações baseadas nos dados.
+O repositório organiza o trabalho em duas frentes complementares:
 
-## ⚙️ Ferramentas e Tecnologias Utilizadas
+1. **Scripts de análise** (`scripts/`): download/simulação dos dados, limpeza e transformação por cidade, análise exploratória comparativa, modelos de regressão e consultas SQL (`sql_queries.sql`).
+2. **Módulos reutilizáveis** (`src/`): geração de dados sintéticos, funções de análise e detecção de anomalias.
+3. **Dashboard** (`app.py`): aplicação Streamlit com filtros por cidade e período, KPIs de consumo, gráficos Plotly e download dos dados filtrados em CSV.
 
-* **Sistema Operacional:** Linux (Ubuntu/Debian)
-* **Linguagem de Programação:** Python 3
-* **Controle de Versão:** Git
-* **Manipulação de Dados (Terminal):** `curl`, `wget`, `grep`, `awk`, `sed`, `jq`
-* **Banco de Dados:** SQLite3 (para armazenamento e consultas eficientes de dados tabulares)
-* **Bibliotecas Python:** `requests` (para APIs - se usado), `csv`, `json`, `sqlite3` (built-in), `numpy`, `scikit-learn` (uso minimalista)
-* **Visualização:** `gnuplot` (para gráficos exportados em PNG)
+## Tecnologias
 
-## 📂 Estrutura do Projeto
+- Python, Pandas e NumPy
+- Streamlit e Plotly (dashboard e gráficos interativos)
+- SQL (consultas em `scripts/sql_queries.sql`)
+- Scripts shell (`run.sh`) para execução do fluxo de análise
 
+## Estrutura do repositório
 
-## 🚀 Como Executar o Projeto
+```text
+energia-dashboard/
+├── app.py              # dashboard Streamlit
+├── data/processed/     # dados processados
+├── scripts/            # download, limpeza, EDA, modelos e SQL
+├── src/                # geração de dados, análise e anomalias
+├── requirements.txt
+└── run.sh
+```
 
-1.  **Clone o repositório:**
-    ```bash
-    git clone [URL_DO_SEU_REPOSITORIO]
-    cd analise_energia_global
-    ```
-2.  **Instale as dependências Python:**
-    ```bash
-    pip3 install -r requirements.txt
-    ```
-3.  **Torne o script de execução principal executável:**
-    ```bash
-    chmod +x run.sh
-    ```
-4.  **Execute o projeto:**
-    ```bash
-    ./run.sh
-    ```
-    Este script irá sequencialmente:
-    * Simular/baixar dados brutos para `data/raw/`.
-    * Limpar e transformar os dados, salvando-os em `data/processed/`.
-    * Combinar os dados limpos e criar/popular o banco de dados SQLite `data/processed/energia_cidades.db`.
-    * Executar as análises exploratórias (EDA) para ambas as cidades, gerando gráficos PNG na pasta `plots/`.
-    * Treinar e exibir os resultados dos modelos de regressão para ambas as cidades no terminal.
+## Como executar
 
-## 📊 Principais Descobertas (Insights Esperados)
+```bash
+git clone https://github.com/Sharkduh/energia-dashboard.git
+cd energia-dashboard
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-* **Sazonalidade:** Ambas as cidades devem apresentar padrões sazonais de consumo, com picos no inverno (aquecimento) e/ou verão (ar condicionado), dependendo do clima predominante.
-* **Correlação Consumo-Temperatura:** Espera-se uma correlação perceptível entre temperatura e consumo de energia. Em climas temperados, temperaturas extremas (muito frio ou muito quente) tendem a aumentar o consumo.
-* **Diferenças entre Cidades:** Berlim e Nova York, por terem perfis urbanos e climáticos distintos, podem apresentar diferentes perfis de consumo per capita ou total, e sensibilidade à temperatura.
+Os scripts em `scripts/` podem ser executados individualmente na ordem numérica dos arquivos, e o `run.sh` reúne o fluxo de análise em ambiente Linux.
 
-## 💡 Recomendações
+## Aprendizados
 
-Com base nos insights, possíveis recomendações incluem:
+- Limpeza e padronização de dados de consumo e temperatura para cidades com perfis distintos.
+- Análise exploratória de sazonalidade e da relação entre consumo e temperatura.
+- Detecção de anomalias e construção de KPIs para leitura rápida dos padrões.
+- Comunicação dos resultados em dashboard interativo com Streamlit e Plotly.
 
-* **Campanhas de Eficiência Energética:** Focadas nos meses de pico de consumo (ex: inverno em Berlim, verão em Nova York).
-* **Investimento em Infraestrutura:** Avaliar a necessidade de reforço da rede elétrica em períodos de alta demanda.
-* **Incentivo a Energias Renováveis:** Promover a geração distribuída (painéis solares) para mitigar os picos.
-* **Políticas de Conscientização:** Educar a população sobre o impacto do uso de energia em diferentes temperaturas.
+## Autor
 
-## 🚧 Limitações e Próximos Passos
-
-* **Dados Simulados:** A principal limitação atual são os dados simulados. Um próximo passo crucial seria integrar fontes de dados reais e mais granulares (ex: dados diários ou por hora, por setor).
-* **Variáveis Adicionais:** Incorporar outras variáveis como umidade, tipo de dia (útil/fim de semana), feriados, tipo de edificação, setor (residencial, comercial, industrial) poderia refinar a análise e a modelagem.
-* **Modelos Mais Complexos:** Explorar modelos de previsão de séries temporais (ARIMA, Prophet) ou machine learning mais avançados para predições mais precisas.
-* **Dashboard Interativo:** Criar um dashboard simples (usando ferramentas como Plotly ou Streamlit se a memória permitir, ou até mesmo um relatório HTML gerado por script) para visualização interativa dos resultados.
-
----
-
-## 🤝 Contribuições
-
-Sinta-se à vontade para propor melhorias, adicionar mais cidades ou refinar as análises.
+Eduardo dos Santos Miranda — [LinkedIn](https://www.linkedin.com/in/eduardodossantosmiranda/) · [GitHub](https://github.com/Sharkduh)
