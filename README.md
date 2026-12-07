@@ -1,36 +1,54 @@
-# Energia Dashboard — Análise de Consumo de Energia
+# Energia Dashboard — Consumo, Temperatura e KPIs
 
-Projeto de análise de padrões de consumo de energia elétrica com Python, combinando scripts de coleta, limpeza, EDA e modelagem para Berlim e Nova York com um dashboard interativo em Streamlit.
+Projeto de portfólio em análise de dados que combina coleta, limpeza, armazenamento em SQLite, análise exploratória, regressão linear e dashboard interativo para comparar padrões mensais de consumo de energia e temperatura.
 
-> Os dados utilizados são simulados/sintéticos, gerados para fins de estudo e demonstração das técnicas de análise.
+> **Origem dos dados:** no fluxo atual, São Paulo usa dados de consumo da ANEEL quando a coleta retorna registros; Berlim e Nova York usam consumo simulado. A temperatura é buscada na API Open-Meteo. A coluna `Fonte_Consumo` registra a origem utilizada em cada linha.
 
 ## Problema
 
-Entender como o consumo de energia varia entre cidades e ao longo do tempo — e como ele se relaciona com a temperatura — exige consolidar, limpar e explorar os dados de forma reproduzível, comunicando os padrões em visualizações claras.
+Comparar consumo de energia entre cidades exige alinhar consumo, temperatura, população e período em uma base consistente. Também é importante deixar claro quais séries são reais e quais foram simuladas para demonstração.
 
 ## Solução
 
-O repositório organiza o trabalho em duas frentes complementares:
+1. **Coleta:** `scripts/01_download_data.py` busca temperatura na Open-Meteo, tenta baixar o consumo de São Paulo da ANEEL, gera o consumo simulado das demais cidades e salva o JSON bruto.
+2. **Limpeza e carga:** `scripts/02_clean_transform_all.py` lê o JSON e carrega a tabela `energia_cidades` em um banco SQLite.
+3. **Análise:** `src/analytics.py` calcula KPIs, tendências, relação consumo × temperatura, anomalias, sazonalidade e decomposição de série temporal.
+4. **Modelo:** `src/models.py` treina uma regressão linear simples para relacionar temperatura e consumo e calcula métricas de erro no próprio conjunto analisado.
+5. **Dashboard:** `app.py` apresenta filtros, KPIs e gráficos interativos em Streamlit e Plotly.
 
-1. **Scripts de análise** (`scripts/`): download/simulação dos dados, limpeza e transformação por cidade, análise exploratória comparativa, modelos de regressão e consultas SQL (`sql_queries.sql`).
-2. **Módulos reutilizáveis** (`src/`): geração de dados sintéticos, funções de análise e detecção de anomalias.
-3. **Dashboard** (`app.py`): aplicação Streamlit com filtros por cidade e período, KPIs de consumo, gráficos Plotly e download dos dados filtrados em CSV.
+Os scripts numerados em `scripts/` também incluem limpezas por cidade, EDA e modelos separados para Berlim e Nova York, além de consultas em `scripts/sql_queries.sql`.
 
 ## Tecnologias
 
 - Python, Pandas e NumPy
-- Streamlit e Plotly (dashboard e gráficos interativos)
-- SQL (consultas em `scripts/sql_queries.sql`)
-- Scripts shell (`run.sh`) para execução do fluxo de análise
+- Requests e API Open-Meteo
+- SQLite e SQL
+- Streamlit e Plotly
+- scikit-learn
+- statsmodels
 
 ## Estrutura do repositório
 
 ```text
 energia-dashboard/
-├── app.py              # dashboard Streamlit
-├── data/processed/     # dados processados
-├── scripts/            # download, limpeza, EDA, modelos e SQL
-├── src/                # geração de dados, análise e anomalias
+├── app.py                    # dashboard Streamlit
+├── data/
+│   └── processed/            # banco SQLite gerado pelo pipeline
+├── scripts/
+│   ├── 01_download_data.py
+│   ├── 02_clean_transform_all.py
+│   ├── 02_clean_transform_berlim.py
+│   ├── 02_clean_transform_ny.py
+│   ├── 03_eda_berlim.py
+│   ├── 03_eda_comparativa.py
+│   ├── 03_eda_ny.py
+│   ├── 04_model_berlim.py
+│   ├── 04_model_ny.py
+│   └── sql_queries.sql
+├── src/
+│   ├── analytics.py          # KPIs, gráficos e anomalias
+│   ├── data_loader.py        # leitura do SQLite
+│   └── models.py             # regressão linear
 ├── requirements.txt
 └── run.sh
 ```
@@ -43,17 +61,30 @@ cd energia-dashboard
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+Em ambiente Linux, prepare os dados e inicie o dashboard:
+
+```bash
+./run.sh
 streamlit run app.py
 ```
 
-Os scripts em `scripts/` podem ser executados individualmente na ordem numérica dos arquivos, e o `run.sh` reúne o fluxo de análise em ambiente Linux.
+O `run.sh` remove saídas anteriores em `data/processed`, `data/raw` e `plots/` antes de coletar e carregar os dados novamente. A etapa de coleta depende de acesso à internet para Open-Meteo e ANEEL.
+
+## Limites da análise
+
+- Berlim e Nova York não devem ser interpretadas como séries reais de consumo.
+- Se a coleta da ANEEL não retornar dados para um mês de São Paulo, o script pode usar valor simulado e registra a fonte na base.
+- A regressão é um exercício exploratório de relação entre temperatura e consumo, não um modelo operacional de previsão.
 
 ## Aprendizados
 
-- Limpeza e padronização de dados de consumo e temperatura para cidades com perfis distintos.
-- Análise exploratória de sazonalidade e da relação entre consumo e temperatura.
-- Detecção de anomalias e construção de KPIs para leitura rápida dos padrões.
-- Comunicação dos resultados em dashboard interativo com Streamlit e Plotly.
+- Integração de dados de API, arquivo público e séries simuladas com registro de fonte.
+- Limpeza e carga de dados analíticos em SQLite.
+- Construção de KPIs e visualizações de sazonalidade, tendência e anomalias.
+- Aplicação de regressão linear e decomposição de série temporal em contexto exploratório.
+- Comunicação de resultados e limitações em dashboard interativo.
 
 ## Autor
 
